@@ -40,7 +40,7 @@ It includes these features:
 ## Requirements
 
 - Laravel Rust `0.1`
-- [`laralocale`](https://github.com/edulazaro/laralocale-rust), which holds the current locale. Laravel Rust 0.1 has no localization, so Laratext reads the locale of each request from it and never builds a second mechanism.
+- [`laralocale`](https://github.com/edulazaro/laralocale-rust), which holds the current locale with the API of the localization that Laravel Rust is preparing (`laralocale::locale()`, `set_locale()`, `request.preferred_locale()`). Laravel Rust 0.1 has no localization, so Laratext reads the locale of each request from it and never builds a second mechanism.
 - Node.js, only to run the JavaScript tests of this crate.
 
 ## Installation
@@ -74,6 +74,8 @@ pub fn configure() -> ApplicationBuilder {
         })
 }
 ```
+
+Laralocale does not choose the language of a request by itself: add a middleware that calls `laralocale::set_locale(request.preferred_locale())`, as its README shows, or use `LaralocaleServiceProvider::new().with_detection()` to detect it from the query string, the session, a cookie or the browser.
 
 The provider adds the configuration, the commands, the translators, the `text()` and `texts()` functions in the views and the JavaScript module under `/vendor/laratext/`.
 
@@ -254,7 +256,7 @@ text!("key_name", "default_value", replace! { name => "John" }, "es");
 
 They all call `Text::get(key, Some(default), &replace, locale)`, which is the PHP `Text::get()` with the same arguments.
 
-The current locale is the one of laralocale: the request's, set by its `DetectLocale` middleware, or the one you set with `laralocale::set_locale()` and `laralocale::with_locale()`. A key that is missing from the language file of that locale is looked up in the one of the fallback locale (`get_fallback_locale()`) before the source text is used.
+The current locale is the one of laralocale: the request's, set by your middleware with `laralocale::set_locale()` or by its `DetectLocale`, or the one you set with `laralocale::with_locale()`. A key that is missing from the language file of that locale is looked up in the one of its language (`pt` for `pt_BR`) and then in the one of the fallback locale (`laralocale::fallback_locale()`), the chain of `laralocale::candidates()`, before the source text is used.
 
 A function in a template escapes what it prints, as everything in MiniJinja does. Use `| safe` for a translation that carries HTML you wrote yourself.
 
@@ -791,7 +793,7 @@ The language files are in the base path of the application, so give each test it
 - **A key alone makes its text at run time.** `text('hello_mate')` in PHP returns an empty string until the scanner has written the key, and `Text::get('hello_mate')` returns the key. Here both return `Hello Mate`, the text the scanner writes, so the application reads the same before and after a scan.
 - **`replace!` and `Replace` take the place of the `$replace` array.** Closures work the same way, through `ReplaceValue::callback`. From a template, the replacements are a map, `{'name': name}`, and a closure cannot be passed.
 - **No Blade directives.** `@text` is the MiniJinja function `text()`, with the same arguments by position or by name (`key`, `default`, `replace`, `locale`), and `@texts` is `texts()`. Like every MiniJinja expression they escape what they print, where `@text` echoes the text as it is.
-- **The locale comes from laralocale.** Laravel Rust has no localization, so `App::getLocale()` and `App::getFallbackLocale()` are `laralocale::get_locale()` and `get_fallback_locale()`. A key missing from the language file of the locale is looked up in the one of the fallback locale before the source text is used. Laravel's translator does not fall back for JSON translations, so this is an addition.
+- **The locale comes from laralocale.** Laravel Rust has no localization, so `App::getLocale()` and `App::getFallbackLocale()` are `laralocale::locale()` and `fallback_locale()`. A key missing from the language file of the locale is looked up in the one of its language and then in the one of the fallback locale before the source text is used. Laravel's translator does not fall back for JSON translations, so this is an addition.
 - **Only JSON translations.** Laravel Rust has no PHP language files, so `lang/{locale}/{group}.php` is not read. The language files are the `lang/{locale}.json` of the PHP package, in the same format and the same place (the folder is `lang_path`, and `lang` by default), and the locks are in `lang/.locked/{locale}.json`.
 - **Configuration is a typed section.** `TextsConfig` has the keys and the defaults of `config/texts.php`, in snake case, with `OPENAI_API_KEY`, `OPENAI_MODEL`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `GOOGLE_TRANSLATOR_API_KEY` and the `TRANSLATORIO_*` variables read from the environment. `lang_path` is new. `texts.translators` is not a key: translators are registered in the provider, with `LaratextServiceProvider::translator()`, because a name maps to Rust code. `texts.default_translator` takes a name, as the PHP file does (its README shows a class, its file a name).
 - **`ModelLimits::for_model()`** replaces `ModelLimits::for()`, which is a keyword in Rust.

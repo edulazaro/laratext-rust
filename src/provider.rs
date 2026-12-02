@@ -16,7 +16,7 @@ use crate::translators::Translators;
 /// ```
 ///
 /// Laratext reads the current locale from laralocale, so register its provider too: it holds the
-/// locale of each request and detects it.
+/// locale of each request. Set it with a middleware, or add `.with_detection()` to detect it.
 #[derive(Clone)]
 pub struct LaratextServiceProvider {
     translators: Translators,

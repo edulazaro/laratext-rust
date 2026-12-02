@@ -55,6 +55,20 @@ async fn a_key_missing_in_the_locale_falls_back_to_the_fallback_locale(app: Appl
 }
 
 #[laravel::test(app = create)]
+async fn a_regional_locale_falls_back_to_its_language_before_the_fallback_locale(app: Application) {
+    app.scope(async || {
+        lang("en", json!({ "hello": "Hello" }));
+        lang("pt", json!({ "hello": "Ola" }));
+        lang("pt_BR", json!({}));
+
+        let brazilian = with_locale("pt_BR", async { text("hello", "Source") }).await;
+
+        assert_eq!(brazilian, "Ola");
+    })
+    .await;
+}
+
+#[laravel::test(app = create)]
 async fn a_key_in_no_file_returns_the_source_text_in_any_locale(app: Application) {
     app.scope(async || {
         let french = with_locale("fr", async { text("nowhere", "Source text") }).await;

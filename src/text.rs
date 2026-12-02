@@ -84,7 +84,7 @@ impl Text {
     pub fn get(key: &str, default: Option<&str>, replace: &Replace, locale: Option<&str>) -> String {
         let locale = match locale.filter(|locale| !locale.is_empty()) {
             Some(locale) => locale.to_owned(),
-            None => laralocale::get_locale(),
+            None => laralocale::locale(),
         };
 
         let found = lookup(key, &locale);
@@ -129,7 +129,7 @@ impl Text {
     pub fn frontend(prefixes: impl Prefixes, locale: Option<&str>) -> Frontend {
         let locale = match locale.filter(|locale| !locale.is_empty()) {
             Some(locale) => locale.to_owned(),
-            None => laralocale::get_locale(),
+            None => laralocale::locale(),
         };
 
         let prefixes = prefixes.prefixes();
@@ -187,22 +187,23 @@ fn has_plural_forms(key: &str, locale: &str) -> bool {
     }
 }
 
-/// The line of a key and the locale it was found in: the locale's own file, then the fallback
-/// locale's. Laravel's translator does not fall back for JSON strings, this does.
+/// The line of a key and the locale it was found in: the locale's own file, then its language's
+/// (`pt` for `pt_BR`), then the fallback locale's, as `laralocale::candidates` orders them.
+/// Laravel's translator does not fall back for JSON strings, this does.
 ///
 /// An empty line, or `0`, counts as missing, as `__()` treats them.
 fn lookup(key: &str, locale: &str) -> Option<(String, String)> {
-    if let Some(line) = line_in(locale, key) {
-        return line.map(|line| (line, locale.to_owned()));
+    for candidate in laralocale::candidates(locale) {
+        if candidate.is_empty() {
+            continue;
+        }
+
+        if let Some(line) = line_in(&candidate, key) {
+            return line.map(|line| (line, candidate));
+        }
     }
 
-    let fallback = laralocale::get_fallback_locale();
-
-    if fallback.is_empty() || fallback == locale {
-        return None;
-    }
-
-    line_in(&fallback, key)?.map(|line| (line, fallback))
+    None
 }
 
 /// `None` when the file has no such key, `Some(None)` when it has one that counts as missing.

@@ -50,7 +50,7 @@ pub fn lang_file(locale: &str) -> PathBuf {
 pub fn source_locale() -> String {
     settings(|config| config.source_locale.clone())
         .filter(|locale| !locale.is_empty())
-        .unwrap_or_else(laralocale::get_locale)
+        .unwrap_or_else(laralocale::locale)
 }
 
 /// PHP's `ucfirst` for a string with multibyte characters.

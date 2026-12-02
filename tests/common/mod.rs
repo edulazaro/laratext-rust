@@ -95,7 +95,7 @@ pub fn configure_with(provider: LaratextServiceProvider) -> ApplicationBuilder {
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_env("APP_BASE_PATH", base.to_string_lossy().to_string())
         .with_providers(move |providers| {
-            providers.add(LaralocaleServiceProvider::new());
+            providers.add(LaralocaleServiceProvider::new().with_detection());
             providers.add(provider.clone());
             providers.add(Routes);
         })
