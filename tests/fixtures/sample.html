@@ -1,0 +1,24 @@
+<h1>{{ text('key.simple', 'Simple value') }}</h1>
+<p>{{ text('key.single.inside', "Value with 'single' quotes inside") }}</p>
+<p>{{ text("key.double.inside", 'Value with "double" quotes inside') }}</p>
+<p>{{ text('key.escaped.double', "Value with escaped \"double\" quotes") }}</p>
+<p>{{ text('key.escaped.single', 'Value with escaped \'single\' quotes') }}</p>
+
+<p>{{ text('key.welcome_user', 'Welcome, :name!', {'name': user.name}) }}</p>
+<p>{{ text('key.items_in_cart', 'You have :count items in your cart, :name.', {
+    'count': 3,
+    'name': 'Edu',
+}) }}</p>
+<p>{{ text('key.file_uploaded', ':count file uploaded.', {'count': 1}) }}</p>
+<p>{{ text('key.order_status', 'Your order #:order_id is :status.', {'order_id': 1, 'status': status}) }}</p>
+<p>{{ text('key.placeholder_escaped', "This is a placeholder: ':name' that should not replace.") }}</p>
+
+<p>{{ text('key.alone_page') }}</p>
+<p>{{ text("pages.contact_us") }}</p>
+
+{{ text('rooms.' ~ image.label, image.label | capitalize) }}
+<a href="foo">bar</a>
+<p>{{ text('web.property.image', 'Image') }}</p>
+<p>{{ text('web.property.plan', 'Plan') }}</p>
+<p>{{ post.text('key.method', 'A method of another object') }}</p>
+<p>{{ text(key_variable, 'A variable key') }}</p>
