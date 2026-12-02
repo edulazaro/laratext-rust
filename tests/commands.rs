@@ -878,6 +878,7 @@ async fn make_translator_writes_a_stub(app: Application) {
 
     assert!(stub.contains("pub struct BeautifulTranslator;"));
     assert!(stub.contains("impl Translator for BeautifulTranslator"));
+    assert!(stub.contains("`to`, the source language `from` included"));
 
     app.command("make:translator BeautifulTranslator")
         .await

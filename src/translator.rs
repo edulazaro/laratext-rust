@@ -143,6 +143,11 @@ impl Sleeper for RealSleeper {
 #[async_trait]
 pub trait Translator: Send + Sync {
     /// Translate one text into one or more languages: `[language => translation]`.
+    ///
+    /// `to` can contain `from`: `laratext:scan` passes every configured language, the source
+    /// language among them, and only a translator that returns a number from
+    /// [`output_token_limit`](Self::output_token_limit) is spared. Answer `from` with `text` as it
+    /// is, as the bundled translators do. PHP behaves the same way.
     async fn translate(&self, text: &str, from: &str, to: &[String]) -> Result<Translated, TranslateError>;
 
     /// Translate a batch of texts. The default asks [`translate`](Self::translate) for each text.

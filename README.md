@@ -700,6 +700,11 @@ pub struct BeautifulTranslator;
 #[async_trait]
 impl Translator for BeautifulTranslator {
     async fn translate(&self, text: &str, _from: &str, to: &[String]) -> Result<Translated, TranslateError> {
+        // The scan passes every configured language in `to`, the source language `from` included, unless
+        // this translator returns a number from `output_token_limit`. The bundled translators answer `from`
+        // with `text` and never ask a service for it. Do the same, or the service is asked to translate a
+        // language into itself, or a dictionary has no entry for it.
+
         // TODO: Implement your translation logic here.
 
         let mut results = Translated::new();
@@ -726,6 +731,30 @@ The `translate` method, which translates a single string into one or more target
 ```rust
 async fn translate(&self, text: &str, from: &str, to: &[String]) -> Result<Translated, TranslateError>
 ```
+
+**`to` can contain the source language.** `laratext:scan` passes every language of `languages` as a target,
+the source language `from` among them, and `translate` and `translate_many` receive it as they get it. Only a
+translator that returns a number from `output_token_limit` is spared: `batch_translate` answers the source
+language with the source text itself and sends the others. The bundled translators handle `from` on their own,
+so a custom one has to as well: answer it with the text as it is, instead of asking a service or a dictionary
+for a translation into the language the text is already in.
+
+```rust
+for language in to {
+    if language == from {
+        results.insert(language.clone(), text.to_owned());
+
+        continue;
+    }
+
+    // Ask the service for `language`.
+}
+```
+
+PHP does the same: its `Translator::batchTranslate` only takes the source language out when `outputTokenLimit()`
+returns a number, and its `make:translator` stub does not mention it. Compare codes with `laratext::translator::same_language`
+when `from` and `to` may spell a locale differently, such as `pt_BR` and `pt-br`.
+
 
 Optionally, you can override `translate_many` to translate multiple texts in a batch, which can improve performance when supported by the translation API:
 
