@@ -1,0 +1,19 @@
+use async_trait::async_trait;
+use laratext::{TranslateError, Translated, Translator};
+
+pub struct {{ class }};
+
+#[async_trait]
+impl Translator for {{ class }} {
+    async fn translate(&self, text: &str, _from: &str, to: &[String]) -> Result<Translated, TranslateError> {
+        // TODO: Implement your translation logic here.
+
+        let mut results = Translated::new();
+
+        for language in to {
+            results.insert(language.clone(), text.to_owned()); // Dummy return same text
+        }
+
+        Ok(results)
+    }
+}
